@@ -614,7 +614,7 @@
         function evaluate() {
             let errors = [];
 
-            if (state.ice < TARGETS.ice) errors.push("<li><strong>Glace :</strong> Mal répartie. Le froid ne se diffuse pas bien dans les 2 carrés de la cuve.</li>");
+            if (state.ice < TARGETS.ice) errors.push("<li><strong>Glace :</strong> Mal répartie. Le froid ne se diffuse pas bien dans la cuve.</li>");
             if (state.th < TARGETS.th.min) errors.push("<li><strong>Dureté (TH) :</strong> Trop douce ("+state.th+"°f). L'eau est agressive, le goût devient métallique ou trop acide (Cible : 15 à 38 °f).</li>");
             if (state.th > TARGETS.th.max) errors.push("<li><strong>Dureté (TH) :</strong> Trop dure ("+state.th+"°f). Le calcaire neutralise l'acidité du sirop et entartre la machine (Cible : 15 à 38 °f).</li>");
             if (state.water < TARGETS.water.min || state.water > TARGETS.water.max) errors.push("<li><strong>Pression d'eau dynamique :</strong> Mauvaise pression ("+state.water.toFixed(1)+" bar). L'entrée pompe de saturation doit être entre 1.7 et 3.8 bar.</li>");
@@ -657,3 +657,4 @@
 </body>
 
 </html>
+
