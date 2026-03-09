@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur Postmix Expert - Le Coca-Cola Parfait</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        /* Theme & Background - Premium et Chaleureux */
+        body {
+            background-color: #0a0200;
+            background-image: radial-gradient(circle at 50% -20%, #4a1500 0%, #1f0700 50%, #0a0200 100%);
+            background-attachment: fixed;
+            color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* Bulles d'animation d'arrière-plan */
+        .bubbles-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0; overflow: hidden;
+        }
+        .bg-bubble {
+            position: absolute; bottom: -20px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 230, 200, 0.4), rgba(255, 255, 255, 0.05));
+            border: 1px solid rgba(255, 230, 200, 0.5);
+            border-radius: 50%;
+            animation: floatUp infinite ease-in;
+            box-shadow: 0 0 10px rgba(255, 230, 200, 0.2);
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1) translateX(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            50% { transform: translateY(-50vh) scale(1.1) translateX(15px); }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-120vh) scale(1.3) translateX(-15px); opacity: 0; }
+        }
+        
+        /* Effet Glassmorphism Premium pour les panneaux */
+        .glass-panel {
+            background: rgba(20, 20, 25, 0.6) !important;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        .glass-panel-light {
+            background: rgba(30, 30, 35, 0.7) !important;
+        }
+
+        /* Sliders style industriel */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+            margin: 10px 0;
+        }
+        input[type=range]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            cursor: pointer;
+            margin-top: -8px;
+            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.5), 0 2px 5px rgba(0,0,0,0.5);
+            border: 2px solid #475569;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            background: #1e293b;
+            border-radius: 4px;
+            border: 1px solid #0f172a;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        /* Appareil de ratio (Noir avec écran rouge) */
+        .ratio-device {
+            background: linear-gradient(145deg, #1f2937, #111827);
+            border: 2px solid #000;
+            border-radius: 12px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 5px 5px 15px rgba(0,0,0,0.5);
+        }
+        .digital-screen {
+            font-family: 'Share Tech Mono', monospace;
+            background-color: #3b0000;
+            color: #ff0000;
+            text-shadow: 0 0 8px #ff0000;
+            box-shadow: inset 0 0 10px rgba(0,0,0,1);
+            letter-spacing: 2px;
+        }
+        .device-btn {
+            background: #f8fafc;
+            color: #000;
+            border: 2px solid #cbd5e1;
+            border-radius: 4px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            user-select: none;
+        }
+        .device-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 0 2px rgba(0,0,0,0.3);
+        }
+
+        /* Animations Personnage */
+        @keyframes drink {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            40% { transform: translate(-20px, -30px) rotate(-30deg); }
+            60% { transform: translate(-20px, -30px) rotate(-30deg); }
+            100% { transform: translate(0, 0) rotate(0deg); }
+        }
+        .anim-drink { animation: drink 2.5s ease-in-out; }
+
+        @keyframes vomit-shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px) rotate(-2deg); }
+            40%, 80% { transform: translateX(5px) rotate(2deg); }
+        }
+        .anim-vomit { animation: vomit-shake 0.5s ease-in-out infinite; }
+
+        @keyframes float-drool {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(5px); }
+        }
+        .anim-drool { animation: float-drool 2s ease-in-out infinite; }
+
+        /* Overlay désactivé */
+        .disabled-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(2px);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: inherit;
+            transition: opacity 0.3s;
+        }
+        .unlocked .disabled-overlay {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Glace dans le bain */
+        .ice-cube {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <!-- Conteneur des bulles de fond -->
+    <div class="bubbles-container" id="bg-bubbles"></div>
+
+    <!-- Header -->
+    <header class="text-center mb-6 w-full max-w-5xl relative z-10">
+        <h1 class="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-red-700 drop-shadow-lg mb-2">
+            Coca-Cola Postmix 
+        </h1>
+        <p class="text-slate-400">Règle les differents paramètres pour un COKE parfait.</p>
+    </header>
+
+    <div class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <!-- PANNEAU DE CONTRÔLE (Gauche) -->
+        <div class="lg:col-span-2 space-y-4 relative" id="control-panel">
+            
+            <!-- Étape 1 : Testeur CO2 Honeywell -->
+            <div class="bg-slate-800 p-4 rounded-xl shadow-lg border-2 border-slate-600 flex justify-between items-center relative z-20">
+                <div>
+                    <h2 class="text-xl font-bold text-yellow-400"><i class="fas fa-power-off mr-2"></i>1. Testeur CO2 (BW Solo)</h2>
+                    <p class="text-sm text-slate-400">Allume le testeur de sécurité avant toute intervention.</p>
+                </div>
+                <button id="btn-power" class="w-16 h-16 rounded-full bg-red-600 hover:bg-red-500 text-white shadow-[0_0_15px_rgba(220,38,38,0.5)] transition-all font-bold text-2xl flex items-center justify-center">
+                    <i class="fas fa-power-off"></i>
+                </button>
+            </div>
+
+            <!-- Conteneur des autres réglages (Gruté si éteint) -->
+            <div id="settings-container" class="space-y-4 relative rounded-xl pb-4">
+                <div class="disabled-overlay rounded-xl">
+                    <p class="text-red-400 font-bold text-xl"><i class="fas fa-lock mr-2"></i>Allumez d'abord le testeur CO2</p>
+                </div>
+
+                <!-- Étape 2 & 3 : Glace & Dureté -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Bain de glace -->
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                        <h3 class="font-bold text-blue-300 mb-2"><i class="fas fa-snowflake mr-2"></i>Répartition Glace</h3>
+                        <div class="flex items-center gap-4">
+                            <div class="relative w-32 h-16 bg-blue-900 border-2 border-blue-500 overflow-hidden">
+                                <div class="absolute inset-0 flex">
+                                    <div class="w-1/2 h-full border-r border-blue-500/30"></div>
+                                    <div class="w-1/2 h-full"></div>
+                                </div>
+                                <!-- Glaçons SVG générés en JS -->
+                                <svg id="ice-bath" viewBox="0 0 200 100" class="w-full h-full absolute inset-0 z-10"></svg>
+                            </div>
+                            <div class="flex-1">
+                                <input type="range" id="slider-ice" min="0" max="100" value="0">
+                                <p class="text-xs text-slate-400 text-center">Centrée <i class="fas fa-arrow-right"></i> Périphérie</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dureté de l'eau -->
+                    <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 relative overflow-hidden">
+                        <i class="fas fa-flask absolute right-2 top-2 text-4xl text-slate-700 opacity-50"></i>
+                        <h3 class="font-bold text-teal-300 mb-2">Dureté de l'eau (TH)</h3>
+                        <div class="flex justify-between font-mono text-xl text-white mb-2">
+                            <span id="val-th">0 °f <span class="text-sm text-slate-400">(0 °dH)</span></span>
+                        </div>
+                        <input type="range" id="slider-th" min="0" max="50" step="1" value="0">
+                        <div class="flex justify-between text-xs text-slate-500 font-mono">
+                            <span>0°f (Douce)</span><span>50°f (Dure)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 4, 5, 6 : Les Manomètres (Pressions) -->
+                <div class="bg-slate-800 p-4 rounded-xl border border-slate-700">
+                    <h3 class="font-bold text-slate-200 mb-4 border-b border-slate-600 pb-2"><i class="fas fa-tachometer-alt mr-2"></i>Réglages Manomètres</h3>
+                    
+                    <div class="space-y-6">
+                        <!-- Eau Entrante -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-blue-400 font-semibold">Pression d'eau dynamique (Entrée pompe de saturation)</label>
+                                <span id="val-water" class="font-mono bg-slate-900 px-2 py-1 rounded border border-slate-700">0.0 bar</span>
+                            </div>
+                            <input type="range" id="slider-water" min="0" max="10" step="0.1" value="0">
+                        </div>
+
+                        <!-- Pompe Laiton -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-yellow-500 font-semibold">Pompe de Saturation (Laiton)</label>
+                                <span id="val-pump" class="font-mono bg-slate-900 px-2 py-1 rounded border border-yellow-900 text-yellow-500">0.0 bar</span>
+                            </div>
+                            <input type="range" id="slider-pump" min="0" max="20" step="0.1" value="0">
+                        </div>
+
+                        <!-- CO2 -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-gray-300 font-semibold">Pression CO2 (Bol mélangeur)</label>
+                                <span id="val-co2" class="font-mono bg-slate-900 px-2 py-1 rounded border border-slate-700">0.0 bar</span>
+                            </div>
+                            <input type="range" id="slider-co2" min="0" max="10" step="0.1" value="0">
+                        </div>
+                        
+                        <!-- Sirop Coca -->
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <label class="text-red-400 font-semibold">Pression Sirop (Pompe Coca)</label>
+                                <span id="val-syrup" class="font-mono bg-slate-900 px-2 py-1 rounded border border-red-900 text-red-400">0.0 bar</span>
+                            </div>
+                            <input type="range" id="slider-syrup" min="0" max="10" step="0.1" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Étape 7 : Ratio Sirop (L'appareil noir) -->
+                <div class="flex justify-center">
+                    <div class="ratio-device p-4 w-64 flex flex-col items-center">
+                        <!-- Ecran -->
+                        <div class="digital-screen w-full h-12 flex items-center justify-end px-3 rounded mb-4 text-3xl">
+                            <span id="ratio-screen">C 4.0</span>
+                        </div>
+                        <!-- Boutons -->
+                        <div class="grid grid-cols-3 gap-2 w-full text-[10px] text-center">
+                            <button class="device-btn p-1 cursor-default">read<br>mem</button>
+                            <button class="device-btn p-1 cursor-default">read<br>DSw</button>
+                            <button class="device-btn p-1 cursor-default">carb<br>toggle</button>
+                            
+                            <!-- Contrôles réels -->
+                            <button id="btn-ratio-up" class="device-btn p-1 text-green-600 text-lg hover:bg-green-100"><i class="fas fa-caret-up"></i></button>
+                            <button class="device-btn p-1 cursor-default">5 sec<br>pour</button>
+                            <button id="btn-ratio-down" class="device-btn p-1 text-red-600 text-lg hover:bg-red-100"><i class="fas fa-caret-down"></i></button>
+                            
+                            <button class="device-btn p-1 cursor-default">5 sec<br>water</button>
+                            <button class="device-btn p-1 cursor-default">syrup<br>purge</button>
+                            <button class="device-btn p-1 cursor-default">enter</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action de tirage -->
+                <button id="btn-test" class="w-full bg-red-600 hover:bg-red-500 text-white font-bold py-4 rounded-xl shadow-[0_0_20px_rgba(220,38,38,0.4)] transition-all text-xl mt-4">
+                    <i class="fas fa-glass-whiskey mr-2"></i> Servir le Coca-Cola (avec 3 glaçons)
+                </button>
+
+            </div>
+        </div>
+
+        <!-- ZONE DE RÉSULTAT (Droite) -->
+        <div class="bg-slate-800/80 border border-slate-700 rounded-3xl p-6 flex flex-col items-center relative shadow-2xl h-full min-h-[500px]">
+            
+            <!-- Personnage SVG -->
+            <div id="character" class="relative w-48 h-48 mb-6 mt-4">
+                <!-- Visage -->
+                <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-xl z-10 relative">
+                    <!-- Tête -->
+                    <circle cx="50" cy="50" r="45" id="face-bg" fill="#fcd34d" stroke="#d97706" stroke-width="2"/>
+                    <!-- Yeux -->
+                    <g id="eyes">
+                        <circle cx="35" cy="40" r="5" fill="#1f2937"/>
+                        <circle cx="65" cy="40" r="5" fill="#1f2937"/>
+                    </g>
+                    <!-- Bouche -->
+                    <path id="mouth" d="M 35 65 Q 50 65 65 65" stroke="#1f2937" stroke-width="4" stroke-linecap="round" fill="none"/>
+                    
+                    <!-- Vomit (caché) -->
+                    <path id="vomit-splat" d="M 40 65 Q 50 90 60 65 Z" fill="#4ade80" opacity="0"/>
+                    
+                    <!-- Bave (cachée) -->
+                    <path id="drool" d="M 68 62 Q 72 75 68 80 Q 64 75 68 62" fill="#60a5fa" opacity="0"/>
+                </svg>
+
+                <!-- Verre (animé séparément) -->
+                <div id="glass" class="absolute bottom-[-10px] right-[-20px] w-20 h-24 opacity-0 z-20">
+                    <svg viewBox="0 0 50 80" class="w-full h-full drop-shadow-2xl">
+                        <!-- Contour Verre -->
+                        <path d="M 10 0 L 40 0 L 35 75 C 35 78 32 80 30 80 L 20 80 C 18 80 15 78 15 75 Z" fill="rgba(255,255,255,0.3)" stroke="#fff" stroke-width="2"/>
+                        <!-- Coca -->
+                        <path d="M 12 10 L 38 10 L 34 75 C 34 78 32 79 30 79 L 20 79 C 18 79 16 78 16 75 Z" fill="#27191c"/>
+                        <!-- Bulles dans le Coca -->
+                        <g id="coke-bubbles" fill="rgba(255,255,255,0.4)">
+                            <circle cx="20" cy="70" r="0.8"><animate attributeName="cy" values="70;15" dur="1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.5s" repeatCount="indefinite"/></circle>
+                            <circle cx="25" cy="65" r="1.2"><animate attributeName="cy" values="65;15" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="2s" repeatCount="indefinite"/></circle>
+                            <circle cx="30" cy="75" r="1"><animate attributeName="cy" values="75;15" dur="1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.2s" repeatCount="indefinite"/></circle>
+                            <circle cx="22" cy="50" r="0.9"><animate attributeName="cy" values="50;15" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.8s" repeatCount="indefinite"/></circle>
+                            <circle cx="28" cy="40" r="1.5"><animate attributeName="cy" values="40;15" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0;1;0" dur="1.4s" repeatCount="indefinite"/></circle>
+                        </g>
+                        <!-- 3 Glaçons -->
+                        <rect x="16" y="15" width="10" height="10" fill="rgba(255,255,255,0.7)" rx="1" transform="rotate(10 16 15)"/>
+                        <rect x="26" y="30" width="10" height="10" fill="rgba(255,255,255,0.6)" rx="1" transform="rotate(-15 26 30)"/>
+                        <rect x="18" y="50" width="10" height="10" fill="rgba(255,255,255,0.5)" rx="1" transform="rotate(5 18 50)"/>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Messages de Feedback -->
+            <div id="feedback-box" class="w-full flex-1 flex flex-col items-center">
+                <p id="feedback-text" class="text-slate-300 text-lg font-bold text-center mb-4">En attente des réglages...</p>
+                
+                <!-- Zone de texte technique scrollable (cachée par défaut) -->
+                <div id="feedback-details" class="hidden w-full bg-slate-900/80 p-4 rounded-lg border border-slate-700 text-sm text-slate-300 overflow-y-auto max-h-[300px] text-left">
+                    <!-- Le contenu sera injecté ici en JS -->
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // -- ÉTAT DU JEU --
+        let state = {
+            isOn: false,
+            icePosition: 0, // 0 à 100
+            th: 0,
+            water: 0,
+            pump: 0,
+            co2: 0,
+            syrup: 0,
+            ratio: 4.0
+        };
+
+        // -- CIBLES TECHNIQUES --
+        const TARGETS = {
+            ice: 80, // Minimum 80% (périphérie)
+            th: { min: 15, max: 38 },
+            water: { min: 1.7, max: 3.8 },
+            pump: { min: 11.8, max: 13.2 },
+            co2: { min: 5.4, max: 6.6 },
+            syrup: { min: 4.2, max: 4.9 },
+            ratio: { min: 4.9, max: 5.5, exact: 5.2 }
+        };
+
+        // -- ELEMENTS DOM --
+        const container = document.getElementById('settings-container');
+        const btnPower = document.getElementById('btn-power');
+        const sliders = {
+            ice: document.getElementById('slider-ice'),
+            th: document.getElementById('slider-th'),
+            water: document.getElementById('slider-water'),
+            pump: document.getElementById('slider-pump'),
+            co2: document.getElementById('slider-co2'),
+            syrup: document.getElementById('slider-syrup')
+        };
+        const displays = {
+            th: document.getElementById('val-th'),
+            water: document.getElementById('val-water'),
+            pump: document.getElementById('val-pump'),
+            co2: document.getElementById('val-co2'),
+            syrup: document.getElementById('val-syrup'),
+            ratio: document.getElementById('ratio-screen')
+        };
+        const btnRatioUp = document.getElementById('btn-ratio-up');
+        const btnRatioDown = document.getElementById('btn-ratio-down');
+        const btnTest = document.getElementById('btn-test');
+        
+        // SVG Elements
+        const iceBath = document.getElementById('ice-bath');
+        const character = document.getElementById('character');
+        const faceBg = document.getElementById('face-bg');
+        const glass = document.getElementById('glass');
+        const mouth = document.getElementById('mouth');
+        const eyes = document.getElementById('eyes');
+        const vomitSplat = document.getElementById('vomit-splat');
+        const drool = document.getElementById('drool');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackDetails = document.getElementById('feedback-details');
+
+        // -- AUDIO: Génération de bip pur (Web Audio API) --
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function playBootSound() {
+            if (!audioCtx) audioCtx = new AudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, audioCtx.currentTime); // Note aiguë
+            
+            // Bip court
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime);
+            gainNode.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 0.05);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
+            
+            // Bip long
+            gainNode.gain.setValueAtTime(0, audioCtx.currentTime + 0.3);
+            gainNode.gain.linearRampToValueAtTime(1, audioCtx.currentTime + 0.35);
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.7);
+            
+            osc.start(audioCtx.currentTime);
+            osc.stop(audioCtx.currentTime + 0.8);
+        }
+
+        function playSweepSound(isIncreasing) {
+            if (!state.isOn || !audioCtx) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            gainNode.gain.setValueAtTime(0.05, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+            
+            if (isIncreasing) {
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(800, now + 0.1);
+            } else {
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(200, now + 0.1);
+            }
+            
+            osc.start(now);
+            osc.stop(now + 0.1);
+        }
+
+        // -- INITIALISATION DE LA GLACE --
+        function initIceCubes() {
+            let svgContent = '';
+            // 12 glaçons pour la cuve rectangulaire (2 carrés)
+            for(let i=0; i<12; i++) {
+                const angle = (i * 30) * Math.PI / 180;
+                svgContent += `<rect class="ice-cube" id="ice-${i}" x="95" y="45" width="10" height="10" fill="white" opacity="0.8" rx="2" data-angle="${angle}"></rect>`;
+            }
+            iceBath.innerHTML = svgContent;
+        }
+        initIceCubes();
+
+        // -- INITIALISATION DU DESIGN PREMIUM --
+        function initPremiumDesign() {
+            // Appliquer le glassmorphism aux panneaux existants pour un look moins froid
+            document.querySelectorAll('.bg-slate-800').forEach(el => el.classList.add('glass-panel'));
+            document.querySelectorAll('.bg-slate-900').forEach(el => el.classList.add('glass-panel-light'));
+            
+            // Création des bulles de fond
+            const bubbleContainer = document.getElementById('bg-bubbles');
+            for(let i=0; i<30; i++) {
+                let b = document.createElement('div');
+                b.className = 'bg-bubble';
+                let size = Math.random() * 25 + 5; // 5px à 30px
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                b.style.left = Math.random() * 100 + '%';
+                b.style.animationDuration = (Math.random() * 8 + 4) + 's';
+                b.style.animationDelay = (Math.random() * 5) + 's';
+                bubbleContainer.appendChild(b);
+            }
+        }
+        initPremiumDesign();
+
+        // -- EVENT LISTENERS --
+        btnPower.addEventListener('click', () => {
+            state.isOn = !state.isOn;
+            if (state.isOn) {
+                playBootSound();
+                btnPower.classList.replace('bg-red-600', 'bg-green-500');
+                btnPower.classList.replace('hover:bg-red-500', 'hover:bg-green-400');
+                container.classList.add('unlocked');
+            } else {
+                btnPower.classList.replace('bg-green-500', 'bg-red-600');
+                btnPower.classList.replace('hover:bg-green-400', 'hover:bg-red-500');
+                container.classList.remove('unlocked');
+            }
+        });
+
+        // Mise à jour visuelle des sliders
+        Object.keys(sliders).forEach(key => {
+            sliders[key].addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                const isIncreasing = val > state[key];
+                
+                // Jouer le son de glissement
+                if (val !== state[key]) {
+                    playSweepSound(isIncreasing);
+                }
+
+                state[key] = val;
+                
+                if(key === 'th') {
+                    const dh = (val * 0.56).toFixed(1);
+                    displays.th.innerHTML = `${val} °f <span class="text-sm text-slate-400">(${dh} °dH)</span>`;
+                }
+                if(key === 'water') displays.water.textContent = val.toFixed(1) + ' bar';
+                if(key === 'pump') displays.pump.textContent = val.toFixed(1) + ' bar';
+                if(key === 'co2') displays.co2.textContent = val.toFixed(1) + ' bar';
+                if(key === 'syrup') displays.syrup.textContent = val.toFixed(1) + ' bar';
+
+                if(key === 'ice') {
+                    // Animer la glace du centre vers la périphérie de la cuve rectangulaire (200x100)
+                    const radiusX = (val / 100) * 85; // Max 85px du centre X
+                    const radiusY = (val / 100) * 35; // Max 35px du centre Y
+                    for(let i=0; i<12; i++) {
+                        const cube = document.getElementById(`ice-${i}`);
+                        const angle = parseFloat(cube.getAttribute('data-angle'));
+                        const cx = 100 + radiusX * Math.cos(angle) - 5;
+                        const cy = 50 + radiusY * Math.sin(angle) - 5;
+                        cube.setAttribute('x', cx);
+                        cube.setAttribute('y', cy);
+                    }
+                }
+            });
+        });
+
+        // Gestion Ratio Sirop
+        function updateRatioDisplay() {
+            displays.ratio.textContent = 'C ' + state.ratio.toFixed(1);
+        }
+        btnRatioUp.addEventListener('click', () => { if(state.isOn && state.ratio < 9.9) { state.ratio += 0.1; updateRatioDisplay(); playSweepSound(true); }});
+        btnRatioDown.addEventListener('click', () => { if(state.isOn && state.ratio > 0) { state.ratio -= 0.1; updateRatioDisplay(); playSweepSound(false); }});
+
+        // -- GESTION DES VISAGES --
+        const faces = {
+            neutral: { bg: "#fcd34d", mouth: "M 35 65 Q 50 65 65 65", eyes: `<circle cx="35" cy="40" r="5" fill="#1f2937"/><circle cx="65" cy="40" r="5" fill="#1f2937"/>`, vomit: "0", drool: "0" },
+            drinking: { bg: "#fcd34d", mouth: "M 45 65 A 5 5 0 1 0 55 65 A 5 5 0 1 0 45 65", eyes: `<circle cx="35" cy="40" r="6" fill="#1f2937"/><circle cx="65" cy="40" r="6" fill="#1f2937"/>`, vomit: "0", drool: "0" },
+            drooling: { bg: "#fcd34d", mouth: "M 30 60 Q 50 85 70 60", eyes: `<path d="M 30 40 Q 35 30 40 40" stroke="#1f2937" stroke-width="3" fill="none"/><path d="M 60 40 Q 65 30 70 40" stroke="#1f2937" stroke-width="3" fill="none"/>`, vomit: "0", drool: "1" },
+            vomiting: { bg: "#86efac", mouth: "M 30 75 Q 50 55 70 75", eyes: `<g><animateTransform attributeName="transform" type="rotate" from="0 35 40" to="-360 35 40" dur="0.8s" repeatCount="indefinite"/><line x1="30" y1="35" x2="40" y2="45" stroke="#1f2937" stroke-width="3"/><line x1="40" y1="35" x2="30" y2="45" stroke="#1f2937" stroke-width="3"/></g><g><animateTransform attributeName="transform" type="rotate" from="0 65 40" to="360 65 40" dur="0.8s" repeatCount="indefinite"/><line x1="60" y1="35" x2="70" y2="45" stroke="#1f2937" stroke-width="3"/><line x1="70" y1="35" x2="60" y2="45" stroke="#1f2937" stroke-width="3"/></g>`, vomit: "0", drool: "0" }
+        };
+
+        function setFace(mood) {
+            faceBg.setAttribute('fill', faces[mood].bg);
+            mouth.setAttribute('d', faces[mood].mouth);
+            eyes.innerHTML = faces[mood].eyes;
+            vomitSplat.setAttribute('opacity', faces[mood].vomit);
+            drool.setAttribute('opacity', faces[mood].drool);
+        }
+
+        // -- LOGIQUE DE TEST --
+        btnTest.addEventListener('click', () => {
+            if (!state.isOn) return;
+            
+            btnTest.disabled = true;
+            character.className = 'relative w-48 h-48 mb-6 mt-4'; // Reset anims
+            feedbackDetails.classList.add('hidden');
+            
+            // Animation boire
+            glass.style.opacity = '1';
+            glass.classList.add('anim-drink');
+            setFace('drinking');
+            feedbackText.textContent = "Dégustation en cours...";
+
+            setTimeout(() => {
+                glass.classList.remove('anim-drink');
+                glass.style.opacity = '0';
+                evaluate();
+                btnTest.disabled = false;
+            }, 2500);
+        });
+
+        function evaluate() {
+            let errors = [];
+
+            if (state.ice < TARGETS.ice) errors.push("<li><strong>Glace :</strong> Mal répartie. Le froid ne se diffuse pas bien dans les 2 carrés de la cuve.</li>");
+            if (state.th < TARGETS.th.min) errors.push("<li><strong>Dureté (TH) :</strong> Trop douce ("+state.th+"°f). L'eau est agressive, le goût devient métallique ou trop acide (Cible : 15 à 38 °f).</li>");
+            if (state.th > TARGETS.th.max) errors.push("<li><strong>Dureté (TH) :</strong> Trop dure ("+state.th+"°f). Le calcaire neutralise l'acidité du sirop et entartre la machine (Cible : 15 à 38 °f).</li>");
+            if (state.water < TARGETS.water.min || state.water > TARGETS.water.max) errors.push("<li><strong>Pression d'eau dynamique :</strong> Mauvaise pression ("+state.water.toFixed(1)+" bar). L'entrée pompe de saturation doit être entre 1.7 et 3.8 bar.</li>");
+            if (state.pump < TARGETS.pump.min || state.pump > TARGETS.pump.max) errors.push("<li><strong>Sortie Pompe Laiton :</strong> Pression inadéquate ("+state.pump.toFixed(1)+" bar). L'eau doit vaincre le CO2 (viser 12~13 bar) pour une bonne pulvérisation Venturi.</li>");
+            if (state.co2 < TARGETS.co2.min || state.co2 > TARGETS.co2.max) errors.push("<li><strong>Pression CO2 :</strong> Mauvaise pétillance ("+state.co2.toFixed(1)+" bar). Viser 5.5~6.5 bar pour un bon équilibre des bulles.</li>");
+            if (state.syrup < TARGETS.syrup.min || state.syrup > TARGETS.syrup.max) errors.push("<li><strong>Pression Sirop (Pompe) :</strong> Mauvaise pression ("+state.syrup.toFixed(1)+" bar). Doit être entre 4.2 et 4.9 bar pour un bon débit de sirop Coca.</li>");
+            if (state.ratio < TARGETS.ratio.min || state.ratio > TARGETS.ratio.max) errors.push("<li><strong>Ratio Sirop :</strong> C "+state.ratio.toFixed(1)+" n'est pas bon. La cible est C 5.2.</li>");
+
+            if (errors.length === 0) {
+                // VICTOIRE
+                setFace('drooling');
+                character.classList.add('anim-drool');
+                feedbackText.innerHTML = '<span class="text-green-400 text-2xl drop-shadow-md">PARFAIT !</span><br><span class="text-white">Un Coca-Cola absolument divin !</span>';
+            } else {
+                // ECHEC
+                setFace('vomiting');
+                character.classList.add('anim-vomit');
+                feedbackText.innerHTML = '<span class="text-red-500 font-black text-2xl tracking-widest uppercase drop-shadow-md">Sacrilège ! 😱</span><br><span class="text-orange-400 font-bold">C\'est tellement raté qu\'on dirait du Pepsi tiède oublié au soleil...</span>';
+                
+                // Explications complètes
+                feedbackDetails.innerHTML = `
+                    <ul class="list-disc pl-5 text-red-400 mb-4 font-bold space-y-1">
+                        ${errors.join('')}
+                    </ul>
+                    <hr class="border-slate-600 mb-4">
+                    <p class="font-bold text-white mb-2">Explication Technique :</p>
+                    <p class="mb-2">Le cœur du système est le "bol carbonateur". Pour que le gaz "colle" à l'eau, il faut de la pression et de la surface. Le système Venturi projette l'eau en minuscules gouttelettes dans une atmosphère de CO2.</p>
+                    <ul class="list-disc pl-5 space-y-2 mb-4">
+                        <li><strong>Eau dynamique (1.7 - 3.8 bar) :</strong> Suffisante pour alimenter la pompe haute pression sans créer de bulles d'air.</li>
+                        <li><strong>Injection (12-13 bar) :</strong> L'eau doit arriver beaucoup plus fort que le gaz pour réussir à entrer dans le bol.</li>
+                        <li><strong>CO2 (5,5 - 6,5 bar) :</strong> Détermine la force des bulles.</li>
+                    </ul>
+                    <p class="mb-2 text-blue-300"><strong>Le Calcaire (Dureté) :</strong></p>
+                    <p>Le calcaire agit comme un tampon chimique. S'il y en a trop, il neutralise l'acide phosphorique du sirop (goût plat). L'équilibre idéal est entre 15°f et 38°f.</p>
+                `;
+                feedbackDetails.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
